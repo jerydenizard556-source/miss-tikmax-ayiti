@@ -460,4 +460,29 @@
   }
 }
 </style>
+
+<script id="generate-missing-video-posters">
+(function(){
+  var targets=['miss-tikmax-06.mp4','miss-tikmax-05.mp4','miss-tikmax-07.mp4','miss-tikmax-08.mp4'];
+  document.querySelectorAll('.video-category video').forEach(function(video){
+    var source=video.querySelector('source');
+    if(!source || !targets.some(function(name){return source.getAttribute('src').indexOf(name)!==-1;})) return;
+    function makePoster(){
+      if(video.dataset.firstFramePoster || !video.videoWidth || !video.videoHeight) return;
+      try{
+        var canvas=document.createElement('canvas');
+        canvas.width=video.videoWidth;
+        canvas.height=video.videoHeight;
+        var context=canvas.getContext('2d');
+        context.drawImage(video,0,0,canvas.width,canvas.height);
+        var poster=canvas.toDataURL('image/jpeg',0.84);
+        video.setAttribute('poster',poster);
+        video.dataset.firstFramePoster='ready';
+      }catch(error){}
+    }
+    video.addEventListener('loadeddata',makePoster,{once:true});
+    if(video.readyState>=2) makePoster();
+  });
+})();
+</script>
 </body></html>
