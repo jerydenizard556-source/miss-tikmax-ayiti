@@ -272,8 +272,9 @@
     var video=tile.querySelector('video');
     var play=tile.querySelector('.video-play');
     if(!video||!play) return;
-    video.preload='auto';
+    video.controls=true;
     video.playsInline=true;
+    video.preload='auto';
     function startVideo(){
       tile.classList.remove('has-error');
       if(video.readyState<2){
@@ -287,16 +288,18 @@
       video.play().catch(function(){tile.classList.add('has-error');});
     }
     play.addEventListener('click',function(e){
-      e.preventDefault(); e.stopPropagation();
+      e.preventDefault();e.stopPropagation();
+      if(!video.paused){video.pause();return;}
       startVideo();
     });
     video.addEventListener('play',function(){
       document.querySelectorAll('.video-tile video').forEach(function(other){if(other!==video)other.pause();});
       tile.classList.add('is-playing');tile.classList.remove('has-error');
     });
+    video.addEventListener('playing',function(){tile.classList.add('is-playing');});
     video.addEventListener('pause',function(){tile.classList.remove('is-playing');});
     video.addEventListener('ended',function(){tile.classList.remove('is-playing');});
-    video.addEventListener('error',function(){tile.classList.add('has-error');});
+    video.addEventListener('error',function(){tile.classList.add('has-error');tile.classList.remove('is-playing');});
   });
 })();
 </script>
@@ -421,6 +424,40 @@
 }
 @media(max-width:350px){
   .big-quote{font-size:12px;letter-spacing:-.035em}
+}
+</style>
+
+<style id="video-mobile-playback-fix">
+/* Le bouton de lancement disparaît pendant la lecture; les contrôles natifs restent accessibles */
+.video-category .tile.video-tile.is-playing .video-play,
+.video-category .tile.video-tile video:playing + .video-play{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.video-category .tile.video-tile .video-play{
+  transition:opacity .18s ease,visibility .18s ease;
+}
+.video-category .tile.video-tile .video-frame{
+  background:linear-gradient(135deg,#38253a 0%,#211626 48%,#9b5d63 100%)!important;
+}
+.video-category .tile.video-tile video{
+  background:linear-gradient(135deg,#38253a 0%,#211626 48%,#9b5d63 100%)!important;
+}
+.video-category .tile.video-tile video[controls]{
+  pointer-events:auto!important;
+}
+@media(max-width:720px){
+  .video-category .tile.video-tile.is-playing .video-play{
+    display:none!important;
+    visibility:hidden!important;
+    opacity:0!important;
+  }
+  .video-category .tile.video-tile video{
+    object-fit:cover;
+    background:linear-gradient(135deg,#38253a 0%,#211626 48%,#9b5d63 100%)!important;
+  }
 }
 </style>
 </body></html>
