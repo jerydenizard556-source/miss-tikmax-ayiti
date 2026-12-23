@@ -180,7 +180,7 @@
       video.play().then(function(){tile.classList.add('is-playing');tile.classList.remove('has-error');})
       .catch(function(){tile.classList.add('has-error');});
     });
-    video.addEventListener('play',function(){tile.classList.add('is-playing');tile.classList.remove('has-error');});
+    video.addEventListener('play',function(){document.querySelectorAll('.video-tile video').forEach(function(other){if(other!==video)other.pause();});tile.classList.add('is-playing');tile.classList.remove('has-error');});
     video.addEventListener('pause',function(){tile.classList.remove('is-playing');});
     video.addEventListener('ended',function(){tile.classList.remove('is-playing');});
     video.addEventListener('error',function(){tile.classList.add('has-error');});
