@@ -272,16 +272,31 @@
     var video=tile.querySelector('video');
     var play=tile.querySelector('.video-play');
     if(!video||!play) return;
+    video.preload='auto';
+    video.playsInline=true;
+    function startVideo(){
+      tile.classList.remove('has-error');
+      if(video.readyState<2){
+        video.load();
+        video.addEventListener('canplay',function onReady(){
+          video.removeEventListener('canplay',onReady);
+          video.play().catch(function(){tile.classList.add('has-error');});
+        },{once:true});
+        return;
+      }
+      video.play().catch(function(){tile.classList.add('has-error');});
+    }
     play.addEventListener('click',function(e){
       e.preventDefault(); e.stopPropagation();
-      video.play().then(function(){tile.classList.add('is-playing');tile.classList.remove('has-error');})
-      .catch(function(){tile.classList.add('has-error');});
+      startVideo();
     });
-    video.addEventListener('play',function(){document.querySelectorAll('.video-tile video').forEach(function(other){if(other!==video)other.pause();});tile.classList.add('is-playing');tile.classList.remove('has-error');});
+    video.addEventListener('play',function(){
+      document.querySelectorAll('.video-tile video').forEach(function(other){if(other!==video)other.pause();});
+      tile.classList.add('is-playing');tile.classList.remove('has-error');
+    });
     video.addEventListener('pause',function(){tile.classList.remove('is-playing');});
     video.addEventListener('ended',function(){tile.classList.remove('is-playing');});
     video.addEventListener('error',function(){tile.classList.add('has-error');});
-    video.addEventListener('click',function(){ if(video.paused){video.play().catch(function(){tile.classList.add('has-error');});} });
   });
 })();
 </script>
