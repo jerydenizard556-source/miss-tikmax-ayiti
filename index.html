@@ -285,4 +285,25 @@
   });
 })();
 </script>
+
+<style id="mobile-video-centering">
+@media (max-width:720px){
+  .video-category .gallery-grid{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    justify-items:center!important;
+    width:100%!important;
+    margin-inline:auto!important;
+  }
+  .video-category .gallery-grid>.tile.video-tile{
+    width:min(100%,520px)!important;
+    max-width:520px!important;
+    margin-inline:auto!important;
+    transform:translateX(-6px);
+  }
+  .video-category .gallery-grid>.tile.video-tile:hover{
+    transform:translateX(-6px);
+  }
+}
+</style>
 </body></html>
